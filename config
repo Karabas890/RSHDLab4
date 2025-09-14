@@ -1,0 +1,9 @@
+Host master
+    HostName 84.201.151.41
+    User ubuntu
+    IdentityFile ~/.ssh/ssh-key-1757800521075
+
+Host slave
+    HostName 51.250.39.235
+    User ubuntu
+    IdentityFile ~/.ssh/ssh-key-1757800521075

@@ -1,0 +1,36 @@
+#На обоих
+nano ~/.ssh/config
+nano ~/.ssh/ssh-key-1757800521075
+chmod 600 ~/.ssh/ssh-key-1757800521075
+chmod 700 ~/.ssh
+sudo apt install postgresql postgresql-contrib
+#На master
+sudo -i -u postgres
+createuser --replication -P rep_user
+sudo nano /etc/postgresql/16/main/postgresql.conf
+#Файл postgresql.conf
+listen_addresses = '*'
+archive_mode = on
+archive_command = 'cp %p /oracle/pg_data/archive/%f'
+max_wal_senders = 10
+wal_level = replica
+wal_log_hints = on
+sudo nano /etc/postgresql/16/main/pg_hba.conf
+#Файл pg_hba.conf
+host replication rep_user 10.130.0.29/32 scram-sha-256
+sudo systemctl restart postgresql
+sudo cat  /var/log/postgresql/postgresql-16-main.log
+#Конфигурация slave
+sudo -i -u postgres
+sudo nano /etc/postgresql/16/main/postgresql.conf
+listen_addresses = '*'
+sudo nano /etc/postgresql/16/main/pg_hba.conf
+host replication rep_user 10.130.0.19/32 scram-sha-256
+sudo systemctl stop postgresql
+#rm -rf /var/lib/postgresql/16/main
+sudo -u postgres rm -rf /var/lib/postgresql/16/main
+pg_basebackup -R -h 10.130.0.19 -U rep_user -D /var/lib/postgresql/16/main -P
+sudo systemctl start postgresql
+sudo cat  /var/log/postgresql/postgresql-16-main.log
+
+

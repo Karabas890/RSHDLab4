@@ -1,0 +1,66 @@
+# ----------------------------
+# IntelliJ IDEA
+# ----------------------------
+.idea/
+*.iml
+*.iws
+out/
+*.ipr
+
+# ----------------------------
+# OS-specific
+# ----------------------------
+# macOS
+.DS_Store
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ----------------------------
+# Java / JVM
+# ----------------------------
+*.class
+*.jar
+*.war
+*.ear
+*.log
+*.tmp
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.gradle-cache/
+*.hprof
+
+# ----------------------------
+# Others
+# ----------------------------
+# Generated files
+out/
+logs/
+tmp/
+*.swp
+*.swo
+
+# Node.js (если используется в проекте)
+node_modules/
+dist/
+
+# Python (если используется)
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
