@@ -36,7 +36,9 @@ select * from products;
 #куда архивируем wal
 sudo mkdir -p /oracle/pg_data/archive
 sudo chown postgres:postgres /oracle/pg_data/archive
-# Переходим в папку с данными (или другую, если хочешь безопасно)
+
+ssh
+# Переходим в папку с данными
 cd /var/lib/postgresql/16/main
 #Смотрим, сколько нужно заполнить, чтобы переполнить
 df -h /var/lib/postgresql/16/main
@@ -47,23 +49,26 @@ tail -f /var/log/postgresql/postgresql-16-main.log
 -- В psql на master
 CREATE TABLE test (id serial PRIMARY KEY, data text);
 INSERT INTO test(data) SELECT repeat('x', 1024*1024) FROM generate_series(1, 10);
-*rm -f junkfile
+#rm -f junkfile
 
 
 
 #На резервном узле:
+#делаем promote
 sudo -u postgres /usr/lib/postgresql/16/bin/pg_ctl promote -D /var/lib/postgresql/16/main
 #добавим новые данные
 psql
 BEGIN;
 INSERT INTO products (name, price) VALUES
-('apple', 220),
-('banana', 150);
+('sigma2', 220),
+('figma2', 150);
 COMMIT;
 
+#на master:
 sudo systemctl stop postgresql
 sudo -i -u postgres
 rm -rf /var/lib/postgresql/16/main/*
+#копируем полную текущую базу со slave
 pg_basebackup -h 10.130.0.29 -U rep_user -D /var/lib/postgresql/16/main -P
 
 #на slave:
@@ -74,5 +79,6 @@ rm -rf /var/lib/postgresql/16/main/*
 #на master:
 sudo systemctl start postgresql
 #на slave:
+#переинициализируем slave, чтобы он снова стал репликой от master
 pg_basebackup -R -h 10.130.0.19 -U rep_user -D /var/lib/postgresql/16/main -P
 sudo systemctl start postgresql
